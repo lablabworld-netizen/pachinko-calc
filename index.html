@@ -3,14 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="パチンコの確率をリアルタイムで計算。予算・回転数・大当り確率から当選確率をシミュレーション。" />
+    <meta name="description" content="パチンコの確率をリアルタイムで計算。予算・回転数・大当り確率から当選確率をシミュレーション。RUSH突入率や仮想台での疑似体験にも対応した無料ツール。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="パチンコ確率シミュレーター | PACHINKO CALC" />
+    <meta property="og:description" content="予算と回転数から、何回転で当たるかを計算。仮想台で確率の体感もできる無料ツール。" />
     <title>パチンコ確率シミュレーター | PACHINKO CALC</title>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2711979482605780"
      crossorigin="anonymous"></script>
-    <style>*{margin:0;padding:0;box-sizing:border-box}body{background:#07070f}</style>
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}
+      body{background:#07070f}
+      #static-intro{max-width:720px;margin:0 auto;padding:32px 20px;color:#ddd;font-family:sans-serif;line-height:1.8;font-size:15px}
+      #static-intro h1{font-size:22px;margin-bottom:16px;color:#fff}
+      #static-intro h2{font-size:17px;margin:24px 0 8px;color:#ffcc00}
+      #static-intro p,#static-intro li{margin-bottom:8px}
+      #static-intro ul{padding-left:20px}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- JavaScriptが動く環境ではこの中身は React の画面に置き換わります。動かない環境やクローラー向けの本文です。 -->
+      <main id="static-intro">
+        <h1>パチンコ確率シミュレーター</h1>
+        <p>このサイトは、パチンコの「大当たり確率」を数字で理解するための無料ツールです。予算と回転数、大当たり確率を入力するだけで、その条件で一度でも当たる確率や、当たるまでに必要な回転数の目安を計算できます。</p>
+
+        <h2>できること</h2>
+        <ul>
+          <li>予算・1000円あたりの回転数・大当たり確率から、何回転回せるか、どれくらいの確率で当たるかを計算</li>
+          <li>RUSH(確変・ST)への突入率を加えた、RUSH到達確率の計算。1パチ・4パチの両方に対応</li>
+          <li>回転数ごとの当選確率のゲージ表示</li>
+          <li>ボーダーライン、機械割の考え方を解説したスペック解説ページ</li>
+          <li>パチンコ用語を解説した用語集</li>
+          <li>実機の公開スペックをもとにした「仮想台」で、お金を使わずに確率の偏りや連チャンの出方を疑似体験</li>
+        </ul>
+
+        <h2>計算の考え方</h2>
+        <p>1回転ごとの当たりは独立しています。大当たり確率が1/319の場合、1回転で当たらない確率は 318/319 で、これを回転数の分だけ掛け合わせた値を1から引くと、その回転数のあいだに少なくとも1回当たる確率になります。たとえば319回転回しても、当たる確率は約63%で、100%にはなりません。「確率の分母まで回せば当たる」わけではない点が、このツールで確認できます。</p>
+
+        <h2>ご利用にあたって</h2>
+        <p>このサイトの計算結果は確率論に基づく理論値であり、実際の結果を保証するものではありません。また、パチンコを勧めたり、勝てることを約束したりするサイトではありません。ギャンブルは無理のない範囲で楽しみ、のめり込みすぎないようにご注意ください。仮想台は実機の公開スペックの数値をもとにした疑似体験で、実在の機種やメーカーとは関係ありません。</p>
+        <p>JavaScriptを有効にしてお使いください。</p>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
