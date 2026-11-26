@@ -720,11 +720,493 @@ function SpecPage({ setPage }) {
   );
 }
 
+// ── 仮想台シミュレーター ────────────────────────
+// pay は [出玉, 重み] の配列。重みの比率でランダムに選ばれる（出玉はすべて仮の数値）
+//   normal: RUSHに入らなかった当たり / entry: RUSH突入時の当たり / chain: RUSH中の1回あたり
+const SIM_MACHINES = [
+  { id:"light", name:"ライト甘デジ", sub:"1/99.9タイプ", rate:99.9, entry:0.33, stRate:99.9, stSpins:144, color:"#44ddaa", desc:"RUSH突入率は低めだが、入れば継続率約77%の長丁場",
+    pay:{ normal:[[300,1]], entry:[[300,1]], chain:[[2100,50],[300,50]] } },
+  { id:"mid199", name:"ライトミドル", sub:"1/199.9タイプ", rate:199.9, entry:0.70, stRate:59.9, stSpins:54, color:"#33ccff", desc:"RUSH突入率70%、継続率約60%。出玉は300玉と大量出玉の2種類",
+    pay:{ normal:[[300,99],[1500,1]], entry:[[300,50],[1500,50]], chain:[[3000,50],[1500,30],[300,20]] } },
+  { id:"mid",   name:"ミドル",       sub:"1/319タイプ", rate:319.9, entry:0.64, stRate:97.7, stSpins:159, color:"#ffcc00", desc:"RUSH突入率約64%、継続率約81%の長丁場。初当たり450玉、RUSH中は毎回1500玉",
+    pay:{ normal:[[450,1]], entry:[[450,1]], chain:[[1500,1]] } },
+  { id:"mid2",  name:"ミドルプラス", sub:"1/349.9タイプ", rate:349.9, entry:0.55, stRate:99.9, stSpins:145, color:"#aa77ff", desc:"RUSH突入率55%、継続率約77%の王道スペック。RUSH中は1500玉が中心で、たまに3000玉",
+    pay:{ normal:[[1500,1]], entry:[[3000,1]], chain:[[3000,25],[1500,55],[300,20]] } },
+  { id:"himid", name:"ハイミドル",   sub:"1/399タイプ", rate:399, entry:0.51, stRate:95.3, stSpins:130, color:"#ff8800", desc:"RUSH突入率約51%、継続率約75%。RUSH中は毎回3000玉以上で、たまに6000玉",
+    pay:{ normal:[[1500,1]], entry:[[1500,1]], chain:[[3000,97],[6000,3]] } },
+  { id:"max",   name:"MAX",          sub:"1/999タイプ", rate:999, entry:0.5,  stRate:7.7, stSpins:5, color:"#ff4444", desc:"当たりにくい超ハイリスク。RUSHは短期決戦で継続率約50%",
+    pay:{ normal:[[3000,1]], entry:[[7500,1]], chain:[[3000,50],[6000,25],[9000,25]] } },
+];
+
+// 4円パチ想定：1000円＝250玉、1000円あたり20回転 → 1回転あたり12.5玉の投資
+const BALLS_PER_SPIN = 12.5;
+
+// 実機のコンプリート機能：パチンコの1日の出玉上限（到達すると遊技終了）
+const COMPLETE_LIMIT = 95000;
+
+const INIT_SIM = { mode:"normal", stLeft:0, total:0, firstHits:0, rushIn:0, chain:0, maxChain:0, since:0, maxHama:0, normalSpins:0, balls:0, rushBalls:0, maxRush:0, log:[] };
+
+function pickPay(list) {
+  const tot = list.reduce((a, [, w]) => a + w, 0);
+  let r = Math.random() * tot;
+  for (const [v, w] of list) { r -= w; if (r < 0) return v; }
+  return list[list.length - 1][0];
+}
+
+function runSpins(s, m, n) {
+  const st = { ...s };
+  const events = [];
+  for (let i = 0; i < n; i++) {
+    st.total++;
+    if (st.mode === "normal") {
+      st.normalSpins++;
+      st.since++;
+      if (st.since > st.maxHama) st.maxHama = st.since;
+      if (Math.random() < 1 / m.rate) {
+        st.firstHits++;
+        events.push({ type:"hit", at:st.total, since:st.since });
+        st.since = 0;
+        if (Math.random() < m.entry) {
+          const pay = pickPay(m.pay.entry);
+          st.mode = "rush"; st.stLeft = m.stSpins; st.chain = 1; st.rushIn++;
+          st.balls += pay; st.rushBalls = pay;
+          if (st.maxChain < 1) st.maxChain = 1;
+          events.push({ type:"rush", at:st.total, pay });
+        } else {
+          const pay = pickPay(m.pay.normal);
+          st.balls += pay;
+          events.push({ type:"normal", at:st.total, pay });
+        }
+      }
+    } else {
+      st.stLeft--;
+      if (Math.random() < 1 / m.stRate) {
+        const pay = pickPay(m.pay.chain);
+        st.chain++;
+        if (st.chain > st.maxChain) st.maxChain = st.chain;
+        st.stLeft = m.stSpins;
+        st.balls += pay; st.rushBalls += pay;
+        events.push({ type:"chain", at:st.total, chain:st.chain, pay });
+      } else if (st.stLeft <= 0) {
+        if (st.rushBalls > st.maxRush) st.maxRush = st.rushBalls;
+        events.push({ type:"end", at:st.total, chain:st.chain, total:st.rushBalls });
+        st.mode = "normal"; st.chain = 0; st.since = 0; st.rushBalls = 0;
+      }
+    }
+    // 当たり・RUSH終了が出たらそこで一旦止める（次を選べるように）
+    if (events.length > 0) break;
+  }
+  return { st, events };
+}
+
+function eventToLog(e) {
+  const p = (e.pay || 0).toLocaleString();
+  if (e.type === "hit")    return { text:`${e.at}回転目　大当たり！（${e.since}回転ハマり）`, color:"#ffcc00" };
+  if (e.type === "rush")   return { text:`${e.at}回転目　RUSH突入！　+${p}玉`, color:"#ff4444" };
+  if (e.type === "normal") return { text:`${e.at}回転目　通常当たり（RUSHなし）　+${p}玉`, color:"#44aaff" };
+  if (e.type === "chain")  return { text:`${e.at}回転目　${e.chain}連目！　+${p}玉`, color:"#ff8800" };
+  return { text:`${e.at}回転目　RUSH終了（${e.chain}連・計${e.total.toLocaleString()}玉）`, color:"#ffffff66" };
+}
+
+// ── 仮想台のスペック計算（理論値） ──
+const avgPay = (l) => l.reduce((a, [v, w]) => a + v * w, 0) / l.reduce((a, [, w]) => a + w, 0);
+function payText(l) {
+  const vs = l.map(([v]) => v);
+  const lo = Math.min(...vs), hi = Math.max(...vs);
+  if (lo === hi) return `約${lo.toLocaleString()}玉`;
+  return `約${lo.toLocaleString()}〜${hi.toLocaleString()}玉（平均${Math.round(avgPay(l)).toLocaleString()}玉）`;
+}
+function specOf(m) {
+  const p = 1 - Math.pow(1 - 1 / m.stRate, m.stSpins);          // RUSH継続率
+  const avgChain = 1 / (1 - p);                                   // 平均連チャン数
+  const rushPay = avgPay(m.pay.entry) + (p / (1 - p)) * avgPay(m.pay.chain); // 1RUSHの期待出玉
+  const perHit = m.entry * rushPay + (1 - m.entry) * avgPay(m.pay.normal);   // 初当たり1回の期待出玉
+  const border = m.rate * 250 / perHit;                           // 等価ボーダー（回転/1000円）
+  const payback = perHit / (m.rate * BALLS_PER_SPIN);             // 1000円20回転での回収率
+  return { p, avgChain, rushPay, perHit, border, payback };
+}
+
+// ── 効果音（ブラウザで音を合成するので音声ファイルは不要） ──
+let _audioCtx = null;
+function getAudio() {
+  if (typeof window === "undefined") return null;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    if (!_audioCtx) _audioCtx = new AC();
+    if (_audioCtx.state === "suspended") _audioCtx.resume();
+    return _audioCtx;
+  } catch (e) { return null; }
+}
+function playTones(notes) {
+  const ac = getAudio();
+  if (!ac) return;
+  const now = ac.currentTime;
+  notes.forEach(({ f, t = 0, d = 0.15, type = "square", vol = 0.1 }) => {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, now + t);
+    g.gain.setValueAtTime(0.0001, now + t);
+    g.gain.exponentialRampToValueAtTime(vol, now + t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(now + t);
+    o.stop(now + t + d + 0.05);
+  });
+}
+const NOTE = { G4:392, C5:523.25, E5:659.25, G5:783.99, C6:1046.5, E6:1318.5, G6:1567.98 };
+const arp = (names, step, d, type, vol) => names.map((n, i) => ({ f:NOTE[n], t:i * step, d, type, vol }));
+const SOUNDS = {
+  // 通常当たり：短いファンファーレ
+  hit: () => playTones([
+    ...arp(["C5", "E5", "G5", "C6"], 0.09, 0.16, "square", 0.09),
+    { f:NOTE.C6, t:0.4, d:0.5, type:"triangle", vol:0.12 },
+    { f:NOTE.E6, t:0.4, d:0.5, type:"triangle", vol:0.08 },
+    { f:NOTE.G5, t:0.4, d:0.5, type:"triangle", vol:0.08 },
+  ]),
+  // RUSH突入：駆け上がる派手な音
+  rush: () => playTones([
+    ...arp(["C5", "E5", "G5", "C6", "E6", "G6"], 0.07, 0.15, "square", 0.09),
+    { f:NOTE.C6, t:0.5, d:0.9, type:"triangle", vol:0.13 },
+    { f:NOTE.E6, t:0.5, d:0.9, type:"triangle", vol:0.09 },
+    { f:NOTE.G6, t:0.5, d:0.9, type:"triangle", vol:0.08 },
+    { f:NOTE.C5, t:0.5, d:0.9, type:"sawtooth", vol:0.05 },
+  ]),
+  // 連チャン：ピロリン
+  chain: () => playTones(arp(["G5", "C6", "E6"], 0.09, 0.2, "square", 0.09)),
+  // RUSH終了：下がる音
+  end: () => playTones(arp(["G5", "E5", "C5", "G4"], 0.12, 0.22, "triangle", 0.1)),
+  // ONにしたときの確認音
+  ping: () => playTones([{ f:NOTE.C6, d:0.12, type:"triangle", vol:0.08 }]),
+};
+
+// 当たったときの紙吹雪（位置・色・速さをランダムに作る）
+const CONFETTI_COLORS = ["#ff4444", "#ff8800", "#ffee00", "#44dd66", "#44aaff", "#aa44ff", "#ff44aa", "#ffffff"];
+function makeConfetti(n) {
+  return Array.from({ length:n }, () => ({
+    left: Math.random() * 100,
+    delay: Math.random() * 0.4,
+    dur: 1.1 + Math.random() * 1.0,
+    w: 6 + Math.round(Math.random() * 5),
+    h: 9 + Math.round(Math.random() * 7),
+    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+  }));
+}
+
+function SimPage({ setPage }) {
+  const [soundOn, setSoundOn] = useState(true);
+  const [vibOn, setVibOn] = useState(true);
+  const canVibrate = typeof navigator !== "undefined" && "vibrate" in navigator;
+  const [showSpec, setShowSpec] = useState(false);
+  const [mid, setMid] = useState("mid");
+  const [sim, setSim] = useState(INIT_SIM);
+  const [msg, setMsg] = useState(null);
+  const [msgKey, setMsgKey] = useState(0);
+  const limit = COMPLETE_LIMIT;
+  const m = SIM_MACHINES.find(x => x.id === mid);
+  const complete = sim.balls >= limit;
+
+  const resetAll = () => { setSim(INIT_SIM); setMsg(null); };
+  const selectMachine = (id) => { setMid(id); setSim(INIT_SIM); setMsg(null); };
+
+  const spin = (n) => {
+    if (complete) return;
+    const { st, events } = runSpins(sim, m, n);
+    const newLogs = events.map(eventToLog).reverse();
+    st.log = [...newLogs, ...sim.log].slice(0, 30);
+    setSim(st);
+
+    // 当たり・RUSH終了が出た時点で止まるので、events は最大でその1回転分
+    const spun = st.total - sim.total;
+    const hits = events.filter(e => e.type === "hit").length;
+    const rushes = events.filter(e => e.type === "rush").length;
+    const chainEv = events.find(e => e.type === "chain");
+    const ended = events.find(e => e.type === "end");
+    const gain = events.reduce((a, e) => a + (e.pay || 0), 0);
+    const gainText = gain > 0 ? `・出玉+${gain.toLocaleString()}玉` : "";
+    const hitWhen = spun === 1 ? "当たりました" : `${spun}回転で当たりました`;
+    let next;
+    if (events.length === 0 && st.mode === "normal") {
+      next = { big:"ハズレ", sub: spun === 1 ? "1回転しました" : `${spun}回転しましたが当たりませんでした`, color:"#ffffff55" };
+    } else if (events.length === 0) {
+      next = { big:"RUSH継続中", sub:`${spun}回転　現在${st.chain}連`, color:"#ff8800" };
+    } else if (hits > 0) {
+      next = {
+        big: rushes > 0 ? "🔥 大当たり！RUSH突入！" : "🎉 大当たり！",
+        sub: `${hitWhen}${gainText}`,
+        color: rushes > 0 ? "#ff4444" : "#ffcc00",
+        rainbow: true,
+        confetti: makeConfetti(rushes > 0 ? 70 : 36),
+      };
+    } else if (chainEv) {
+      next = { big:`🔥 ${chainEv.chain}連目！`, sub:`${hitWhen}${gainText}`, color:"#ff8800", rainbow: true, confetti: makeConfetti(30) };
+    } else {
+      next = { big:"RUSH終了", sub:`${ended.chain}連　RUSHで${ended.total.toLocaleString()}玉獲得`, color:"#ffffff88" };
+    }
+    setMsg(next);
+    setMsgKey(k => k + 1);
+
+    // 当たったらスマホを振動（対応端末のみ。iPhoneのSafariは非対応）
+    if (canVibrate && vibOn) {
+      try {
+        if (rushes > 0)      navigator.vibrate([300, 100, 300, 100, 500]); // RUSH突入
+        else if (hits > 0)   navigator.vibrate([200, 100, 200]);           // 通常当たり
+        else if (chainEv)    navigator.vibrate([150, 80, 150]);            // 連チャン
+      } catch (e) { /* 振動できなくても無視 */ }
+    }
+
+    // 効果音（回転ボタンを押した操作の中で鳴らすので、スマホでも再生できる）
+    if (soundOn) {
+      if (rushes > 0)      SOUNDS.rush();
+      else if (hits > 0)   SOUNDS.hit();
+      else if (chainEv)    SOUNDS.chain();
+      else if (ended)      SOUNDS.end();
+    }
+  };
+
+  // 投資は通常時の回転のみ（RUSH中は玉が減らない想定）
+  const money = Math.round(sim.normalSpins * BALLS_PER_SPIN * 4);
+  const balance = sim.balls * 4 - money;
+  const hitRate = sim.firstHits > 0 ? Math.round(sim.total / sim.firstHits) : null;
+
+  return (
+    <div style={{ maxWidth:480, margin:"0 auto", padding:"20px 20px 0" }}>
+      <div style={{ marginBottom:16 }}>
+        <h1 style={{ fontSize:20, fontWeight:900, margin:"0 0 8px", color:"#fff" }}>仮想台で確率を体感</h1>
+        <p style={{ color:"#ffffff88", fontSize:13, lineHeight:1.8, margin:0 }}>
+          台を選んで回すだけ。確率通りに当たるのか、ハマるのかを無料で体感できます。実際のお金は一切かかりません。
+        </p>
+      </div>
+
+      {/* 台選択 */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:12 }}>
+        {SIM_MACHINES.map(x => (
+          <button key={x.id} onClick={() => selectMachine(x.id)} style={{
+            textAlign:"left", padding:"12px 14px", borderRadius:14, cursor:"pointer",
+            fontFamily:"'Noto Sans JP',sans-serif",
+            background: mid === x.id ? x.color + "18" : "#ffffff08",
+            border: mid === x.id ? `1px solid ${x.color}66` : "1px solid #ffffff11",
+            color: mid === x.id ? x.color : "#ffffff66",
+          }}>
+            <div style={{ fontSize:14, fontWeight:900 }}>{x.name}</div>
+            <div style={{ fontSize:11, opacity:0.8 }}>{x.sub}</div>
+          </button>
+        ))}
+      </div>
+      <div style={{ fontSize:11, color:"#ffffff44", marginBottom:8, lineHeight:1.7 }}>{m.desc}</div>
+      <button onClick={() => setShowSpec(v => !v)} style={{
+        width:"100%", padding:"8px 0", borderRadius:12, fontSize:12, cursor:"pointer", marginBottom:12,
+        fontFamily:"'Noto Sans JP',sans-serif",
+        background: showSpec ? m.color + "14" : "#ffffff0f",
+        border: showSpec ? `1px solid ${m.color}55` : "1px solid #ffffff22",
+        color: showSpec ? m.color : "#ffffff77",
+      }}>{showSpec ? "▲ スペックを閉じる" : "📋 この台のスペックを見る"}</button>
+      {showSpec && (() => {
+        const sp = specOf(m);
+        const rows = [
+          { label:"大当り確率", value:`1/${m.rate}` },
+          { label:"RUSH突入率", value:`${Math.round(m.entry * 100)}%` },
+          { label:"RUSH中の確率", value:`1/${m.stRate}` },
+          { label:"RUSH回転数（ST）", value:`${m.stSpins}回転` },
+          { label:"RUSH継続率", value:`約${Math.round(sp.p * 100)}%` },
+          { label:"平均連チャン数", value:`約${sp.avgChain.toFixed(1)}連` },
+          ...(m.entry < 1 ? [{ label:"通常当たりの出玉", value:payText(m.pay.normal) }] : []),
+          { label:"RUSH突入時の出玉", value:payText(m.pay.entry) },
+          { label:"RUSH中の出玉（1回）", value:payText(m.pay.chain) },
+          { label:"1RUSHの期待出玉", value:`約${Math.round(sp.rushPay).toLocaleString()}玉` },
+          { label:"初当たり1回の期待出玉", value:`約${Math.round(sp.perHit).toLocaleString()}玉` },
+          { label:"ボーダー（等価・通常時）", value:`約${sp.border.toFixed(1)}回転/1000円` },
+          { label:"理論回収率（1000円20回転）", value:`約${Math.round(sp.payback * 100)}%` },
+        ];
+        return (
+          <div style={{ background:"#0f0f22", border:`1px solid ${m.color}33`, borderRadius:16, padding:"14px 18px", marginBottom:12 }}>
+            <div style={{ fontSize:13, fontWeight:900, color:m.color, marginBottom:8 }}>{m.name}（{m.sub}）</div>
+            {rows.map(({ label, value }) => (
+              <div key={label} style={{ display:"flex", justifyContent:"space-between", gap:10, padding:"6px 0", borderBottom:"1px solid #ffffff08", fontSize:12 }}>
+                <span style={{ color:"#ffffff55" }}>{label}</span>
+                <span style={{ color:"#fff", fontFamily:"'Zen Dots',monospace", textAlign:"right", fontSize:11 }}>{value}</span>
+              </div>
+            ))}
+            <div style={{ fontSize:10, color:"#ffffff33", marginTop:8, lineHeight:1.7 }}>
+              ※ 仮想台の設定から計算した理論値です。実際の機種のスペックとは異なります。
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 表示パネル（当たったときは揺れる・光る・紙吹雪） */}
+      <div key={msg && msg.rainbow ? msgKey : "idle"} className={msg && msg.rainbow ? "shake" : undefined}>
+      <div className={msg && msg.rainbow ? "rainbow-glow" : undefined} style={{
+        position:"relative", overflow:"hidden",
+        background:"linear-gradient(135deg,#0f0f22,#12121e)", border:`1px solid ${m.color}33`,
+        borderRadius:20, padding:"20px", textAlign:"center", marginBottom:12, minHeight:150,
+        display:"flex", flexDirection:"column", justifyContent:"center",
+      }}>
+        {msg && msg.rainbow && <div className="flash"/>}
+        {msg && msg.confetti && msg.confetti.map((c, i) => (
+          <span key={i} className="confetti-piece" style={{
+            left:`${c.left}%`, width:c.w, height:c.h, background:c.color,
+            animationDelay:`${c.delay}s`, animationDuration:`${c.dur}s`,
+          }}/>
+        ))}
+        <div style={{ fontSize:11, color:"#ffffff44", marginBottom:6 }}>
+          {sim.mode === "rush" ? `RUSH中　${sim.chain}連　残りST ${sim.stLeft}回転　累計${sim.rushBalls.toLocaleString()}玉` : `通常時　現在 ${sim.since}回転`}
+        </div>
+        {msg ? (
+          <div key={msgKey} className={msg.rainbow ? "bigpop" : "pop"}>
+            <div className={msg.rainbow ? "rainbow-text" : undefined} style={{ fontSize: msg.rainbow ? 32 : 26, fontWeight:900, color:msg.color, textShadow: msg.rainbow || msg.color === "#ffffff55" ? "none" : `0 0 20px ${msg.color}88` }}>{msg.big}</div>
+            <div style={{ fontSize:12, color:"#ffffff88", marginTop:6 }}>{msg.sub}</div>
+          </div>
+        ) : (
+          <div style={{ fontSize:14, color:"#ffffff33" }}>下のボタンで回してみよう</div>
+        )}
+      </div>
+      </div>
+
+      {/* コンプリート（1日の出玉上限） */}
+      <div style={{ background:"#0f0f22", border:"1px solid #ffcc0022", borderRadius:16, padding:"12px 16px", marginBottom:12 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, marginBottom:6 }}>
+          <span style={{ color:"#ffcc00aa" }}>🏆 コンプリートまで（1日の出玉上限）</span>
+          <span style={{ color:"#fff", fontFamily:"'Zen Dots',monospace" }}>
+            {Math.min(sim.balls, limit).toLocaleString()} / {limit.toLocaleString()}玉
+          </span>
+        </div>
+        <div style={{ height:8, background:"#ffffff0f", borderRadius:99, overflow:"hidden", marginBottom:10 }}>
+          <div style={{
+            height:"100%", width:`${Math.min(100, sim.balls / limit * 100)}%`,
+            background:"linear-gradient(90deg,#ffcc0066,#ffcc00)", boxShadow:"0 0 8px #ffcc0088", transition:"width 0.4s",
+          }}/>
+        </div>
+        <div style={{ fontSize:10, color:"#ffffff44", lineHeight:1.6 }}>
+          実際のパチンコ店と同じ、1日の出玉上限（{limit.toLocaleString()}玉）です。届くと遊技終了になります。
+        </div>
+      </div>
+
+      {complete && (
+        <div className="pop" style={{
+          background:"linear-gradient(135deg,#1a1508,#1a0f08)", border:"1px solid #ffcc0066",
+          borderRadius:20, padding:"20px", textAlign:"center", marginBottom:12, boxShadow:"0 0 30px #ffcc0022",
+        }}>
+          <div style={{ fontSize:28, fontWeight:900, color:"#ffcc00", textShadow:"0 0 20px #ffcc0088" }}>🏆 コンプリート！</div>
+          <div style={{ fontSize:12, color:"#ffffff88", margin:"6px 0 14px" }}>
+            出玉が上限（{limit.toLocaleString()}玉）に到達しました
+          </div>
+          {[
+            { label:"台", value:`${m.name}（${m.sub}）` },
+            { label:"総回転数", value:`${sim.total.toLocaleString()}回転` },
+            { label:"総出玉", value:`${sim.balls.toLocaleString()}玉` },
+            { label:"収支（概算）", value:`${balance >= 0 ? "+" : "−"}${Math.abs(balance).toLocaleString()}円` },
+            { label:"最高連チャン", value: sim.maxChain ? `${sim.maxChain}連` : "-" },
+            { label:"最大ハマり", value: sim.maxHama ? `${sim.maxHama}回転` : "-" },
+          ].map(({ label, value }) => (
+            <div key={label} style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:"1px solid #ffffff10", fontSize:12 }}>
+              <span style={{ color:"#ffffff66" }}>{label}</span>
+              <span style={{ color:"#fff", fontFamily:"'Zen Dots',monospace" }}>{value}</span>
+            </div>
+          ))}
+          <button onClick={resetAll} style={{
+            width:"100%", marginTop:14, padding:"13px 0", borderRadius:14, fontSize:15, fontWeight:900, cursor:"pointer",
+            fontFamily:"'Noto Sans JP',sans-serif", color:"#fff", border:"none",
+            background:"linear-gradient(135deg,#ff4444,#ff8800)", boxShadow:"0 4px 16px #ff444433",
+          }}>リセットしてもう一度遊ぶ</button>
+        </div>
+      )}
+
+      {/* 回すボタン */}
+      <div style={{ display:"flex", gap:8, marginBottom:8 }}>
+        {[1, 10, 100].map(n => (
+          <button key={n} onClick={() => spin(n)} disabled={complete} style={{
+            flex:1, padding:"14px 0", borderRadius:14, fontSize:15, fontWeight:900,
+            cursor: complete ? "not-allowed" : "pointer",
+            fontFamily:"'Noto Sans JP',sans-serif", border:"none",
+            color: complete ? "#ffffff33" : "#fff",
+            background: complete ? "#ffffff0f" : "linear-gradient(135deg,#ff4444,#ff8800)",
+            boxShadow: complete ? "none" : "0 4px 16px #ff444433",
+          }}>{n}回転</button>
+        ))}
+      </div>
+      <div style={{ fontSize:11, color:"#ffffff44", textAlign:"center", marginBottom:8 }}>
+        10・100回転は、当たりが出たらそこで止まります
+      </div>
+      <div style={{ display:"flex", justifyContent:"center", gap:8, marginBottom:8, flexWrap:"wrap" }}>
+        <button onClick={() => { const next = !soundOn; setSoundOn(next); if (next) SOUNDS.ping(); }} style={{
+          padding:"5px 14px", borderRadius:99, fontSize:11, cursor:"pointer",
+          fontFamily:"'Noto Sans JP',sans-serif",
+          background: soundOn ? "#ffcc0014" : "#ffffff08",
+          border: soundOn ? "1px solid #ffcc0055" : "1px solid #ffffff11",
+          color: soundOn ? "#ffcc00" : "#ffffff55",
+        }}>🔊 音：{soundOn ? "ON" : "OFF"}</button>
+        {canVibrate && (
+          <button onClick={() => setVibOn(v => !v)} style={{
+            padding:"5px 14px", borderRadius:99, fontSize:11, cursor:"pointer",
+            fontFamily:"'Noto Sans JP',sans-serif",
+            background: vibOn ? "#ffcc0014" : "#ffffff08",
+            border: vibOn ? "1px solid #ffcc0055" : "1px solid #ffffff11",
+            color: vibOn ? "#ffcc00" : "#ffffff55",
+          }}>📳 振動：{vibOn ? "ON" : "OFF"}</button>
+        )}
+      </div>
+      <button onClick={() => { setSim(INIT_SIM); setMsg(null); }} style={{
+        width:"100%", padding:"9px 0", borderRadius:12, fontSize:12, cursor:"pointer", marginBottom:14,
+        background:"#ffffff0f", border:"1px solid #ffffff22", color:"#ffffff66", fontFamily:"'Noto Sans JP',sans-serif",
+      }}>リセット</button>
+
+      {/* 成績 */}
+      <div style={{ background:"#0f0f22", border:"1px solid #ffffff0f", borderRadius:16, padding:"16px 20px", marginBottom:12 }}>
+        <div style={{ fontSize:11, color:"#ffffff44", letterSpacing:2, marginBottom:10 }}>成績</div>
+        {[
+          { label:"総回転数", value:`${sim.total.toLocaleString()}回転` },
+          { label:"投資（通常時・1000円20回転）", value:`約${money.toLocaleString()}円` },
+          { label:"総出玉", value:`${sim.balls.toLocaleString()}玉` },
+          { label:"収支（概算）", value:`${balance >= 0 ? "+" : "−"}${Math.abs(balance).toLocaleString()}円`, color: sim.total === 0 ? null : balance >= 0 ? "#44ddaa" : "#ff6666" },
+          { label:"最高RUSH出玉", value: sim.maxRush ? `${sim.maxRush.toLocaleString()}玉` : "-" },
+          { label:"大当たり回数", value:`${sim.firstHits}回` },
+          { label:"実際の初当たり確率", value: hitRate ? `1/${hitRate}（設定 1/${m.rate}）` : "-" },
+          { label:"RUSH突入回数", value:`${sim.rushIn}回` },
+          { label:"最高連チャン", value: sim.maxChain ? `${sim.maxChain}連` : "-" },
+          { label:"最大ハマり", value: sim.maxHama ? `${sim.maxHama}回転` : "-" },
+        ].map(({ label, value, color }) => (
+          <div key={label} style={{ display:"flex", justifyContent:"space-between", padding:"6px 0", borderBottom:"1px solid #ffffff08", fontSize:12 }}>
+            <span style={{ color:"#ffffff55" }}>{label}</span>
+            <span style={{ color: color || "#fff", fontFamily:"'Zen Dots',monospace" }}>{value}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* 履歴 */}
+      {sim.log.length > 0 && (
+        <div style={{ background:"#0f0f22", border:"1px solid #ffffff0f", borderRadius:16, padding:"16px 20px", marginBottom:12 }}>
+          <div style={{ fontSize:11, color:"#ffffff44", letterSpacing:2, marginBottom:10 }}>履歴（新しい順）</div>
+          {sim.log.map((l, i) => (
+            <div key={i} style={{ fontSize:12, color:l.color, padding:"4px 0" }}>{l.text}</div>
+          ))}
+        </div>
+      )}
+
+      <div style={{ background:"#ffffff08", border:"1px solid #ffffff11", borderRadius:12, padding:"12px 16px", fontSize:11, color:"#ffffff55", lineHeight:1.8, marginBottom:14 }}>
+        ※ 出玉・収支は4円パチ（1000円＝250玉・通常時1000円20回転・RUSH中は玉が減らない・等価交換）で計算した概算で、出玉数は仮の数値です。実際の機種の出玉・収支とは異なります。<br/>
+        ※ このシミュレーターは確率を体感するためのもので、実在の機種・メーカーとは関係ありません。現金や景品の獲得はできません。ギャンブル等依存症に関するご相談は各都道府県の相談窓口をご利用ください。
+      </div>
+
+      <div style={{ textAlign:"center", padding:"10px 0 40px" }}>
+        <button onClick={()=>setPage("calc")} style={{
+          display:"inline-block", background:"linear-gradient(135deg,#ff4444,#ff8800)",
+          color:"#fff", fontWeight:700, fontSize:15, padding:"14px 40px", borderRadius:14,
+          border:"none", cursor:"pointer", boxShadow:"0 4px 20px #ff444444",
+        }}>🎰 確率計算ツールを使う</button>
+      </div>
+    </div>
+  );
+}
+
 function Footer({ setPage }) {
   return (
     <div style={{ borderTop:"1px solid #ffffff08", padding:"16px 20px", marginTop:20 }}>
       <div style={{ display:"flex", justifyContent:"center", gap:20, flexWrap:"wrap" }}>
         {[
+          { label:"仮想台で遊ぶ", page:"sim" },
           { label:"用語集", page:"glossary" },
           { label:"スペック解説", page:"spec" },
           { label:"プライバシーポリシー", page:"privacy" },
@@ -741,15 +1223,22 @@ function Footer({ setPage }) {
 
 export default function App() {
   const [page, setPage] = useState("calc");
+
+  // ページを切り替えたら一番上までスクロールする
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
+
   return (
     <div style={{ minHeight:"100vh", background:"#07070f", color:"#e8e8f0", fontFamily:"'Noto Sans JP',sans-serif", paddingBottom:60 }}>
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Zen+Dots&display=swap" rel="stylesheet"/>
-      <style>{`input[type=range]{-webkit-appearance:none;appearance:none}*{box-sizing:border-box}@keyframes rainbow{0%{color:#ff4444}14%{color:#ff8800}28%{color:#ffcc00}42%{color:#44ddaa}57%{color:#44aaff}71%{color:#aa44ff}85%{color:#ff44aa}100%{color:#ff4444}}.rainbow-btn{animation:rainbow 3s linear infinite}`}</style>
+      <style>{`input[type=range]{-webkit-appearance:none;appearance:none}*{box-sizing:border-box}@keyframes rainbow{0%{color:#ff4444}14%{color:#ff8800}28%{color:#ffcc00}42%{color:#44ddaa}57%{color:#44aaff}71%{color:#aa44ff}85%{color:#ff44aa}100%{color:#ff4444}}.rainbow-btn{animation:rainbow 3s linear infinite}@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}.pop{animation:pop .35s ease-out}@keyframes rainbowText{0%{background-position:0% 50%}100%{background-position:200% 50%}}.rainbow-text{background:linear-gradient(90deg,#ff4444,#ff8800,#ffee00,#44dd66,#44aaff,#aa44ff,#ff44aa,#ff4444);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:rainbowText 1.5s linear infinite;filter:drop-shadow(0 0 8px #ffffff44)}@keyframes rainbowGlow{0%{border-color:#ff4444;box-shadow:0 0 24px #ff444466}17%{border-color:#ff8800;box-shadow:0 0 24px #ff880066}33%{border-color:#ffee00;box-shadow:0 0 24px #ffee0066}50%{border-color:#44dd66;box-shadow:0 0 24px #44dd6666}67%{border-color:#44aaff;box-shadow:0 0 24px #44aaff66}83%{border-color:#aa44ff;box-shadow:0 0 24px #aa44ff66}100%{border-color:#ff4444;box-shadow:0 0 24px #ff444466}}.rainbow-glow{animation:rainbowGlow 2s linear infinite}@keyframes confetti{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(230px) rotate(720deg);opacity:0}}.confetti-piece{position:absolute;top:0;border-radius:2px;pointer-events:none;opacity:0;animation-name:confetti;animation-timing-function:ease-in;animation-fill-mode:forwards}@keyframes flash{0%{opacity:.6}100%{opacity:0}}.flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:flash .45s ease-out forwards}@keyframes shake{0%,100%{transform:translate(0,0)}10%{transform:translate(-6px,2px)}20%{transform:translate(6px,-3px)}30%{transform:translate(-5px,-2px)}40%{transform:translate(5px,3px)}50%{transform:translate(-4px,1px)}60%{transform:translate(4px,-2px)}70%{transform:translate(-2px,2px)}80%{transform:translate(2px,-1px)}}.shake{animation:shake .5s ease-in-out}@keyframes bigpop{0%{transform:scale(.3);opacity:0}50%{transform:scale(1.3)}70%{transform:scale(.95)}100%{transform:scale(1);opacity:1}}.bigpop{animation:bigpop .6s ease-out}@media (prefers-reduced-motion:reduce){.confetti-piece,.flash,.shake,.bigpop{animation:none}.confetti-piece{display:none}}`}</style>
       <Header page={page} setPage={setPage}/>
       {page === "calc" && <CalcPage setPage={setPage}/>}
       {page === "guide" && <GuidePage setPage={setPage}/>}
       {page === "glossary" && <GlossaryPage setPage={setPage}/>}
       {page === "spec" && <SpecPage setPage={setPage}/>}
+      {page === "sim" && <SimPage setPage={setPage}/>}
       {page === "privacy" && <PrivacyPage setPage={setPage}/>}
       <Footer setPage={setPage}/>
     </div>
