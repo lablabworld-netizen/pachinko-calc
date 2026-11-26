@@ -926,7 +926,8 @@ function SimPage({ setPage }) {
     const ended = events.find(e => e.type === "end");
     const gain = events.reduce((a, e) => a + (e.pay || 0), 0);
     const gainText = gain > 0 ? `・出玉+${gain.toLocaleString()}玉` : "";
-    const hitWhen = spun === 1 ? "当たりました" : `${spun}回転で当たりました`;
+    const hitEv = events.find(e => e.type === "hit");
+    const hitWhen = hitEv ? `${hitEv.since}回転目で当たりました` : spun === 1 ? "当たりました" : `${spun}回転で当たりました`;
     let next;
     if (events.length === 0 && st.mode === "normal") {
       next = { big:"ハズレ", sub: spun === 1 ? "1回転しました" : `${spun}回転しましたが当たりませんでした`, color:"#ffffff55" };
