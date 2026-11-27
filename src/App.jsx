@@ -734,9 +734,9 @@ const SIM_MACHINES = [
     pay:{ normal:[[450,1]], entry:[[450,1]], chain:[[1500,1]] } },
   { id:"mid2",  name:"ミドルプラス", sub:"1/349.9タイプ", rate:349.9, entry:0.55, stRate:99.9, stSpins:145, color:"#aa77ff", desc:"RUSH突入率55%、継続率約77%の王道スペック。RUSH中は1500玉が中心で、たまに3000玉",
     pay:{ normal:[[1500,1]], entry:[[3000,1]], chain:[[3000,25],[1500,55],[300,20]] } },
-  { id:"himid", name:"ハイミドル",   sub:"1/399タイプ(合算1/199.9)", rate:199.9, entry:0.255, stRate:95.3, stSpins:130, color:"#ff8800", desc:"大当たりは1/399、チャージ込みで1/199.9。当たりの約25%がRUSH突入(チャージから入ることも)、継続率約75%。RUSH中は毎回3000玉以上",
+  { id:"himid", name:"ハイミドル",   sub:"1/399タイプ(合算1/199.9)", rate:199.9, rateShow:"大当たり1/399(チャージ込み1/199.9)", entry:0.255, entryShow:"約50%(大当たり時)", stRate:95.3, stSpins:130, color:"#ff8800", desc:"大当たりは1/399、チャージ込みで1/199.9。大当たりの約50%がRUSH突入で、継続率約75%。RUSH中は毎回3000玉以上",
     pay:{ normal:[[300,49.5,"チャージ"],[1500,25,"大当たり"]], entry:[[1500,25,"大当たり"],[300,0.5,"チャージ"]], chain:[[3000,97],[6000,3]] } },
-  { id:"max",   name:"MAX",          sub:"1/999タイプ(合算1/349.9)", rate:349.9, entry:0.178, stRate:7.7, stSpins:5, color:"#ff4444", desc:"図柄揃いは1/999.9、小当たり(チャージ)込みで1/349.9。RUSH突入率は約18%と低めだが、RUSH中は毎回3000玉以上で継続率約50%",
+  { id:"max",   name:"MAX",          sub:"1/999タイプ(合算1/349.9)", rate:349.9, rateShow:"図柄揃い1/999(チャージ込み1/349.9)", entry:0.178, entryShow:"約50%(図柄揃い時)", stRate:7.7, stSpins:5, color:"#ff4444", desc:"図柄揃いは約1/999、チャージ込みで1/349.9。図柄揃いの約50%がRUSH突入で、RUSH中は毎回3000玉以上、継続率約50%",
     pay:{ normal:[[300,64.7,"チャージ"],[3000,17.5,"大当たり"]], entry:[[7500,17.5,"大当たり"],[7500,0.33,"チャージ"]], chain:[[3000,800],[6000,400],[9000,200],...MAX_LOOP] } },
 ];
 
@@ -1019,14 +1019,14 @@ function SimPage({ setPage }) {
       {showSpec && (() => {
         const sp = specOf(m);
         const rows = [
-          { label:"大当り確率", value:`1/${m.rate}` },
-          { label:"RUSH突入率", value:`${Math.round(m.entry * 100)}%` },
+          { label:"大当り確率", value: m.rateShow || `1/${m.rate}` },
+          { label:"RUSH突入率", value: m.entryShow || `${Math.round(m.entry * 100)}%` },
           { label:"RUSH中の確率", value:`1/${m.stRate}` },
           { label:"RUSH回転数（ST）", value:`${m.stSpins}回転` },
           { label:"RUSH継続率", value:`約${Math.round(sp.p * 100)}%` },
           { label:"平均連チャン数", value:`約${sp.avgChain.toFixed(1)}連` },
           ...(m.entry < 1 ? [{ label:"通常当たりの出玉", value:payText(m.pay.normal) }] : []),
-          { label:"RUSH突入時の出玉", value:payText(m.pay.entry) },
+          { label:"RUSH突入時の出玉", value:payText(m.pay.entry.filter(x => x[2] !== "チャージ")) },
           { label:"RUSH中の出玉（1回）", value:payText(m.pay.chain) },
           { label:"1RUSHの期待出玉", value:`約${Math.round(sp.rushPay).toLocaleString()}玉` },
           { label:"初当たり1回の期待出玉", value:`約${Math.round(sp.perHit).toLocaleString()}玉` },
