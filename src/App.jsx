@@ -37,7 +37,7 @@ function Header({ page, setPage }) {
         <div style={{ fontFamily:"'Zen Dots',monospace", fontSize:16, letterSpacing:3, color:"#fff", textShadow:"0 0 20px #ff444488" }}>
           🎰 PACHINKO CALC
         </div>
-        <div style={{ fontSize:9, color:"#ffffff33", letterSpacing:4 }}>確率シミュレーター</div>
+        <div style={{ fontSize:9, color:"#ffffffbb", letterSpacing:4 }}>確率シミュレーター</div>
       </div>
       <button
         onClick={() => setPage(page === "calc" ? "guide" : "calc")}
@@ -127,7 +127,7 @@ function SmallGauge({ prob, label, color }) {
           {pct}%
         </text>
       </svg>
-      <div style={{ fontSize:11, color:"#ffffff44", marginTop:-2, textAlign:"center" }}>{label}</div>
+      <div style={{ fontSize:11, color:"#ffffffbb", marginTop:-2, textAlign:"center" }}>{label}</div>
     </div>
   );
 }
@@ -152,9 +152,9 @@ function Slider({ label, value, min, max, step=1, onChange, unit, color="#ff4444
   return (
     <div style={{ marginBottom:20 }}>
       <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
-        <span style={{ fontSize:12, color:"#ffffff77" }}>{label}</span>
+        <span style={{ fontSize:12, color:"#ffffffcc" }}>{label}</span>
         <span style={{ fontFamily:"'Zen Dots',monospace", fontSize:16, color }}>
-          {value.toLocaleString()}<span style={{ fontSize:11, color:"#ffffff55", marginLeft:2 }}>{unit}</span>
+          {value.toLocaleString()}<span style={{ fontSize:11, color:"#ffffffbb", marginLeft:2 }}>{unit}</span>
         </span>
       </div>
       {showStepper && (
@@ -164,7 +164,7 @@ function Slider({ label, value, min, max, step=1, onChange, unit, color="#ff4444
             <span style={{ fontFamily:"'Zen Dots',monospace", fontSize:22, color, textShadow:`0 0 10px ${color}88` }}>
               {value.toLocaleString()}
             </span>
-            <span style={{ fontSize:11, color:"#ffffff44", marginLeft:4 }}>{unit}</span>
+            <span style={{ fontSize:11, color:"#ffffffbb", marginLeft:4 }}>{unit}</span>
           </div>
           <StepBtn label="＋" color={color} onClick={()=>onChange(Math.min(max,value+step))}/>
         </div>
@@ -218,7 +218,7 @@ function CalcPage({ setPage }) {
         {!showOption ? (
           <>
             <GaugeArc prob={prob}/>
-            <div style={{ display:"flex", gap:16, marginTop:4, fontSize:12, color:"#ffffff55",
+            <div style={{ display:"flex", gap:16, marginTop:4, fontSize:12, color:"#ffffffbb",
               borderTop:"1px solid #ffffff0a", paddingTop:12, width:"100%", justifyContent:"center" }}>
               <span><b style={{ color:"#fff", fontFamily:"'Zen Dots',monospace" }}><AnimatedNumber value={spins}/></b> 回転</span>
               <span style={{ color:"#ffffff22" }}>·</span>
@@ -231,7 +231,7 @@ function CalcPage({ setPage }) {
               <SmallGauge prob={prob} label="初当たり確率" color="#44aaff"/>
               <SmallGauge prob={rushProb} label="RUSH到達確率" color="#ff4444"/>
             </div>
-            <div style={{ fontSize:11, color:"#ffffff33", marginTop:8, textAlign:"center" }}>
+            <div style={{ fontSize:11, color:"#ffffffbb", marginTop:8, textAlign:"center" }}>
               予算 {budget.toLocaleString()}円 / {spins.toLocaleString()}回転
             </div>
           </>
@@ -256,7 +256,7 @@ function CalcPage({ setPage }) {
           <div style={{ fontSize:11, color:"#ff8888aa", letterSpacing:1, marginBottom:14 }}>RUSH突入率設定</div>
           <Slider label="RUSH突入率（台のスペック表で確認）" value={rushEntryRate} min={1} max={100} step={1}
             onChange={setRushEntryRate} unit="%" color="#ff4444" showStepper/>
-          <div style={{ fontSize:11, color:"#ffffff33", lineHeight:1.7 }}>
+          <div style={{ fontSize:11, color:"#ffffffbb", lineHeight:1.7 }}>
             ※ 当たりの中でRUSHに入る割合です。<br/>
             台のスペック表や「データロボサイトセブン」で確認できます。
           </div>
@@ -275,7 +275,7 @@ function CalcPage({ setPage }) {
 
       {/* 確率テーブル */}
       <div style={{ background:"#0f0f22", border:"1px solid #ffffff0f", borderRadius:20, padding:"16px 20px", marginBottom:14 }}>
-        <div style={{ fontSize:11, color:"#ffffff44", letterSpacing:2, marginBottom:12 }}>
+        <div style={{ fontSize:11, color:"#ffffffbb", letterSpacing:2, marginBottom:12 }}>
           各確率に必要な金額（1000円 {spinsPer1000}回転の場合）
         </div>
         {PROB_LEVELS.map(({ prob:p, label, color }) => {
@@ -298,7 +298,7 @@ function CalcPage({ setPage }) {
                 <span style={{ fontFamily:"'Zen Dots',monospace", fontSize:15, color: isCurrent ? color : "#ffffff44" }}>
                   {m.toLocaleString()}円
                 </span>
-                <span style={{ fontSize:10, color:"#ffffff33", marginLeft:6 }}>({s.toLocaleString()}回転)</span>
+                <span style={{ fontSize:10, color:"#ffffffbb", marginLeft:6 }}>({s.toLocaleString()}回転)</span>
               </div>
             </div>
           );
@@ -309,7 +309,7 @@ function CalcPage({ setPage }) {
       <div style={{
         background:"linear-gradient(135deg,#1a0808,#1a1008)",
         border:"1px solid #ff440022", borderRadius:16, padding:"14px 16px",
-        fontSize:13, color:"#ffffff88", lineHeight:1.7,
+        fontSize:13, color:"#ffffffdd", lineHeight:1.7,
       }}>
         {(() => {
           const pct = Math.round(prob*100);
@@ -332,12 +332,12 @@ function CalcPage({ setPage }) {
 
       <div style={{ marginTop:12, textAlign:"center" }}>
         <button onClick={()=>setPage("guide")} style={{
-          background:"none", border:"none", color:"#ffffff55", fontSize:12,
+          background:"none", border:"none", color:"#ffffffbb", fontSize:12,
           cursor:"pointer", textDecoration:"underline", padding:"8px 0",
         }}>使い方・確率の説明を読む</button>
       </div>
 
-      <div style={{ marginTop:8, fontSize:10, color:"#ffffff44", textAlign:"center", lineHeight:1.8, paddingBottom:40 }}>
+      <div style={{ marginTop:8, fontSize:10, color:"#ffffffbb", textAlign:"center", lineHeight:1.8, paddingBottom:40 }}>
         ※ 確率は独立試行のため、過去の回転数は結果に影響しません。<br/>
         このツールは期待値の理解を目的としています。
       </div>
@@ -353,7 +353,7 @@ function GuidePage({ setPage }) {
         <h1 style={{ fontSize:20, fontWeight:900, margin:"0 0 8px", color:"#fff" }}>
           パチンコ確率シミュレーターとは
         </h1>
-        <p style={{ color:"#ffffff88", fontSize:14, lineHeight:1.8, margin:0 }}>
+        <p style={{ color:"#ffffffdd", fontSize:14, lineHeight:1.8, margin:0 }}>
           「予算〇〇円で当たる確率は？」「この台は得か損か？」をその場で計算できるツールです。感覚じゃなく数字で台を判断できるようになります。
         </p>
       </div>
@@ -367,7 +367,7 @@ function GuidePage({ setPage }) {
         },
       ].map(({ tag, tagColor, title, body, note }) => (
         <Card key={title} tag={tag} tagColor={tagColor} title={title}>
-          <p style={{ color:"#ffffff77", fontSize:13, lineHeight:1.8, margin:"0 0 10px" }}>{body}</p>
+          <p style={{ color:"#ffffffcc", fontSize:13, lineHeight:1.8, margin:"0 0 10px" }}>{body}</p>
           {note && (
             <div style={{ background:note.color+"11", border:`1px solid ${note.color}22`, borderRadius:10, padding:"10px 14px", fontSize:13, color:note.color+"cc" }}>
               {note.text}
@@ -386,21 +386,21 @@ function GuidePage({ setPage }) {
             <div style={{ width:4, borderRadius:99, background:item.color, flexShrink:0, boxShadow:`0 0 8px ${item.color}` }}/>
             <div>
               <div style={{ fontSize:13, fontWeight:700, color:item.color, marginBottom:4 }}>{item.label}</div>
-              <div style={{ fontSize:12, color:"#ffffff66", lineHeight:1.7 }}>{item.desc}</div>
+              <div style={{ fontSize:12, color:"#ffffffcc", lineHeight:1.7 }}>{item.desc}</div>
             </div>
           </div>
         ))}
       </Card>
 
       <Card tag="読み方" tagColor="#ffcc00" title="確率の表の見方">
-        <p style={{ color:"#ffffff77", fontSize:13, margin:"0 0 10px" }}>
+        <p style={{ color:"#ffffffcc", fontSize:13, margin:"0 0 10px" }}>
           下の表は「この金額まで使えば何%の確率で当たっているか」を示しています。
         </p>
         <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
           <thead>
             <tr>
-              <th style={{ textAlign:"left", color:"#ffffff44", fontWeight:400, padding:"6px 8px", borderBottom:"1px solid #ffffff0f", fontSize:11 }}>確率</th>
-              <th style={{ textAlign:"left", color:"#ffffff44", fontWeight:400, padding:"6px 8px", borderBottom:"1px solid #ffffff0f", fontSize:11 }}>意味</th>
+              <th style={{ textAlign:"left", color:"#ffffffbb", fontWeight:400, padding:"6px 8px", borderBottom:"1px solid #ffffff0f", fontSize:11 }}>確率</th>
+              <th style={{ textAlign:"left", color:"#ffffffbb", fontWeight:400, padding:"6px 8px", borderBottom:"1px solid #ffffff0f", fontSize:11 }}>意味</th>
             </tr>
           </thead>
           <tbody>
@@ -421,15 +421,15 @@ function GuidePage({ setPage }) {
       </Card>
 
       <Card tag="釘読み" tagColor="#ff8800" title="回転数が一番重要な理由">
-        <p style={{ color:"#ffffff77", fontSize:13, margin:"0 0 10px" }}>
+        <p style={{ color:"#ffffffcc", fontSize:13, margin:"0 0 10px" }}>
           同じ1/399の台でも、回転数が違うと必要な金額が大きく変わります。
         </p>
-        <p style={{ color:"#ffffff55", fontSize:11, margin:"0 0 8px" }}>▼ 4円パチ</p>
+        <p style={{ color:"#ffffffbb", fontSize:11, margin:"0 0 8px" }}>▼ 4円パチ</p>
         <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13, marginBottom:14 }}>
           <thead>
             <tr>
               {["1000円の回転数","50%に必要な金額","評価"].map(h=>(
-                <th key={h} style={{ textAlign:"left", color:"#ffffff44", fontWeight:400, padding:"6px 8px", borderBottom:"1px solid #ffffff0f", fontSize:11 }}>{h}</th>
+                <th key={h} style={{ textAlign:"left", color:"#ffffffbb", fontWeight:400, padding:"6px 8px", borderBottom:"1px solid #ffffff0f", fontSize:11 }}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -448,12 +448,12 @@ function GuidePage({ setPage }) {
             ))}
           </tbody>
         </table>
-        <p style={{ color:"#ffffff55", fontSize:11, margin:"0 0 8px" }}>▼ 1円パチ</p>
+        <p style={{ color:"#ffffffbb", fontSize:11, margin:"0 0 8px" }}>▼ 1円パチ</p>
         <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
           <thead>
             <tr>
               {["1000円の回転数","50%に必要な金額","評価"].map(h=>(
-                <th key={h} style={{ textAlign:"left", color:"#ffffff44", fontWeight:400, padding:"6px 8px", borderBottom:"1px solid #ffffff0f", fontSize:11 }}>{h}</th>
+                <th key={h} style={{ textAlign:"left", color:"#ffffffbb", fontWeight:400, padding:"6px 8px", borderBottom:"1px solid #ffffff0f", fontSize:11 }}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -472,11 +472,11 @@ function GuidePage({ setPage }) {
             ))}
           </tbody>
         </table>
-        <p style={{ color:"#ffffff33", fontSize:11, marginTop:10, marginBottom:0 }}>※ 1/399の台で計算</p>
+        <p style={{ color:"#ffffffbb", fontSize:11, marginTop:10, marginBottom:0 }}>※ 1/399の台で計算</p>
       </Card>
 
       <Card tag="上位当たり" tagColor="#ff4444" title="RUSH突入率とは">
-        <p style={{ color:"#ffffff77", fontSize:13, lineHeight:1.8, margin:"0 0 10px" }}>
+        <p style={{ color:"#ffffffcc", fontSize:13, lineHeight:1.8, margin:"0 0 10px" }}>
           パチンコは「当たり」の中にランクがあります。当たっても外れ扱いになる「通常当たり」と、RUSHに突入する「上位当たり」です。
         </p>
         {[
@@ -488,7 +488,7 @@ function GuidePage({ setPage }) {
             <div style={{ width:4, borderRadius:99, background:item.color, flexShrink:0, boxShadow:`0 0 8px ${item.color}` }}/>
             <div>
               <div style={{ fontSize:13, fontWeight:700, color:item.color, marginBottom:4 }}>{item.label}</div>
-              <div style={{ fontSize:12, color:"#ffffff66", lineHeight:1.7 }}>{item.desc}</div>
+              <div style={{ fontSize:12, color:"#ffffffcc", lineHeight:1.7 }}>{item.desc}</div>
             </div>
           </div>
         ))}
@@ -501,7 +501,7 @@ function GuidePage({ setPage }) {
         {["次の回転が当たるかどうかの予測","ハマり台が「そろそろ当たる」の保証","収支をプラスにする方法の提供"].map(text=>(
           <div key={text} style={{ display:"flex", gap:8, alignItems:"flex-start", marginBottom:8 }}>
             <span style={{ color:"#ff4444", flexShrink:0 }}>✕</span>
-            <span style={{ fontSize:13, color:"#ffffff66" }}>{text}</span>
+            <span style={{ fontSize:13, color:"#ffffffcc" }}>{text}</span>
           </div>
         ))}
         <div style={{ marginTop:12, background:"#ff444411", border:"1px solid #ff444422", borderRadius:10, padding:"10px 14px", fontSize:12, color:"#ff4444aa", lineHeight:1.7 }}>
@@ -545,17 +545,17 @@ function PrivacyPage({ setPage }) {
     <div style={{ maxWidth:480, margin:"0 auto", padding:"20px 20px 0" }}>
       <div style={{ marginBottom:20 }}>
         <h1 style={{ fontSize:20, fontWeight:900, margin:"0 0 8px", color:"#fff" }}>プライバシーポリシー</h1>
-        <p style={{ color:"#ffffff44", fontSize:12, margin:0 }}>制定日：{dateStr}</p>
+        <p style={{ color:"#ffffffbb", fontSize:12, margin:0 }}>制定日：{dateStr}</p>
       </div>
       {sections.map(({ title, body }) => (
         <div key={title} style={{ background:"#0f0f22", border:"1px solid #ffffff0f", borderRadius:16, padding:20, marginBottom:12 }}>
-          <h2 style={{ fontSize:14, fontWeight:700, color:"#ffffff99", margin:"0 0 10px" }}>{title}</h2>
-          <p style={{ fontSize:13, color:"#ffffff55", lineHeight:1.8, margin:0 }}>{body}</p>
+          <h2 style={{ fontSize:14, fontWeight:700, color:"#ffffffdd", margin:"0 0 10px" }}>{title}</h2>
+          <p style={{ fontSize:13, color:"#ffffffbb", lineHeight:1.8, margin:0 }}>{body}</p>
         </div>
       ))}
       <div style={{ background:"#ff444409", border:"1px solid #ff444422", borderRadius:16, padding:20, marginBottom:12 }}>
         <h2 style={{ fontSize:14, fontWeight:700, color:"#ff6666aa", margin:"0 0 10px" }}>ギャンブル依存症でお悩みの方へ</h2>
-        <p style={{ fontSize:13, color:"#ffffff44", lineHeight:1.8, margin:"0 0 10px" }}>ギャンブル等依存症に関するご相談は、以下の公的機関をご利用ください。</p>
+        <p style={{ fontSize:13, color:"#ffffffbb", lineHeight:1.8, margin:"0 0 10px" }}>ギャンブル等依存症に関するご相談は、以下の公的機関をご利用ください。</p>
         <div style={{ fontSize:13, color:"#ff6666aa", lineHeight:2 }}>
           <div>・ギャンブル等依存症相談窓口（各都道府県）</div>
           <div>・GA（ギャンブラーズ・アノニマス）日本</div>
@@ -597,7 +597,7 @@ function GlossaryPage({ setPage }) {
     { term:"ボーダー", reading:"ボーダー", color:"#44ddaa", desc:"損益分岐点となる1000円あたりの回転数のこと。ボーダー以上回れば期待値プラス、以下なら期待値マイナスの台と判断できる。" },
     { term:"回転数", reading:"かいてんすう", color:"#44ddaa", desc:"1000円あたりに何回転するかを表す数字。釘の調整で変わる。4円パチは平均18〜22回転、1円パチは50〜100回転が目安。" },
     { term:"ハマり", reading:"ハマり", color:"#ff5500", desc:"確率の分母を大きく超えても当たらない状態のこと。1/399の台で800回転以上当たらない場合など。ただし確率は独立試行なので「そろそろ当たる」は数学的に正しくない。" },
-    { term:"釘（くぎ）", reading:"くぎ", color:"#ffffff88", desc:"盤面にある金属の釘のこと。釘の調整次第で回転数が変わる。釘が開いている＝回転数が多い＝有利な台。" },
+    { term:"釘（くぎ）", reading:"くぎ", color:"#ffffffdd", desc:"盤面にある金属の釘のこと。釘の調整次第で回転数が変わる。釘が開いている＝回転数が多い＝有利な台。" },
     { term:"等倍（とうばい）", reading:"とうばい", color:"#ffcc00", desc:"確率通りに1回当たるのに必要な金額を使った状態。63%の当選確率に相当する。等倍以上回せている台は比較的釘が良い。" },
     { term:"4円パチ（よえんぱち）", reading:"よえんぱち", color:"#44aaff", desc:"1玉4円で遊ぶ通常のパチンコ。射幸性が高く、大きく勝つこともあるが負けも大きい。" },
     { term:"1円パチ（いちえんぱち）", reading:"いちえんぱち", color:"#44ddaa", desc:"1玉1円で遊ぶパチンコ。4円パチより安く長く遊べるが、出玉の価値も4分の1になる。" },
@@ -607,7 +607,7 @@ function GlossaryPage({ setPage }) {
     <div style={{ maxWidth:480, margin:"0 auto", padding:"20px 20px 0" }}>
       <div style={{ marginBottom:20 }}>
         <h1 style={{ fontSize:20, fontWeight:900, margin:"0 0 8px", color:"#fff" }}>パチンコ用語集</h1>
-        <p style={{ color:"#ffffff88", fontSize:14, lineHeight:1.8, margin:0 }}>
+        <p style={{ color:"#ffffffdd", fontSize:14, lineHeight:1.8, margin:0 }}>
           パチンコでよく使われる用語をわかりやすく解説します。
         </p>
       </div>
@@ -616,9 +616,9 @@ function GlossaryPage({ setPage }) {
         <div key={term} style={{ background:"#0f0f22", border:"1px solid #ffffff0f", borderRadius:16, padding:"16px 20px", marginBottom:10 }}>
           <div style={{ display:"flex", alignItems:"baseline", gap:8, marginBottom:8 }}>
             <span style={{ fontSize:16, fontWeight:900, color }}>{term}</span>
-            <span style={{ fontSize:11, color:"#ffffff33" }}>（{reading}）</span>
+            <span style={{ fontSize:11, color:"#ffffffbb" }}>（{reading}）</span>
           </div>
-          <p style={{ fontSize:13, color:"#ffffff66", lineHeight:1.8, margin:0 }}>{desc}</p>
+          <p style={{ fontSize:13, color:"#ffffffcc", lineHeight:1.8, margin:0 }}>{desc}</p>
         </div>
       ))}
 
@@ -667,7 +667,7 @@ function SpecPage({ setPage }) {
     <div style={{ maxWidth:480, margin:"0 auto", padding:"20px 20px 0" }}>
       <div style={{ marginBottom:20 }}>
         <h1 style={{ fontSize:20, fontWeight:900, margin:"0 0 8px", color:"#fff" }}>パチンコスペック解説</h1>
-        <p style={{ color:"#ffffff88", fontSize:14, lineHeight:1.8, margin:0 }}>
+        <p style={{ color:"#ffffffdd", fontSize:14, lineHeight:1.8, margin:0 }}>
           台のスペックの種類と特徴をまとめました。自分のスタイルに合った台選びの参考にしてください。
         </p>
       </div>
@@ -690,19 +690,19 @@ function SpecPage({ setPage }) {
               </div>
             ))}
           </div>
-          <p style={{ fontSize:13, color:"#ffffff66", lineHeight:1.8, margin:0 }}>{desc}</p>
+          <p style={{ fontSize:13, color:"#ffffffcc", lineHeight:1.8, margin:0 }}>{desc}</p>
         </div>
       ))}
 
       <div style={{ background:"#ffffff08", border:"1px solid #ffffff11", borderRadius:16, padding:"16px 20px", marginBottom:14 }}>
-        <div style={{ fontSize:13, fontWeight:700, color:"#ffffff88", marginBottom:10 }}>💡 台選びのポイント</div>
+        <div style={{ fontSize:13, fontWeight:700, color:"#ffffffdd", marginBottom:10 }}>💡 台選びのポイント</div>
         {[
           "予算が少ない → 甘デジ・ライトミドル",
           "バランスよく遊びたい → ライトミドル・ミドル",
           "一発逆転を狙いたい → ハイミドル・MAX",
           "1パチで遊ぶ → 甘デジが特におすすめ",
         ].map(text => (
-          <div key={text} style={{ display:"flex", gap:8, marginBottom:6, fontSize:13, color:"#ffffff55" }}>
+          <div key={text} style={{ display:"flex", gap:8, marginBottom:6, fontSize:13, color:"#ffffffbb" }}>
             <span style={{ color:"#44ddaa", flexShrink:0 }}>✓</span>
             <span>{text}</span>
           </div>
@@ -723,6 +723,8 @@ function SpecPage({ setPage }) {
 // ── 仮想台シミュレーター ────────────────────────
 // pay は [出玉, 重み] の配列。重みの比率でランダムに選ばれる（出玉はすべて仮の数値）
 //   normal: RUSHに入らなかった当たり / entry: RUSH突入時の当たり / chain: RUSH中の1回あたり
+// MAX用: 9000玉+上乗せ。上乗せは約50%で続くので、3000玉ずつ重みが半分になる（1日の上限9万5千玉まで）
+const MAX_LOOP = Array.from({ length: 28 }, (_, i) => [12000 + 3000 * i, 200 / Math.pow(2, i + 1)]);
 const SIM_MACHINES = [
   { id:"light", name:"ライト甘デジ", sub:"1/99.9タイプ", rate:99.9, entry:0.33, stRate:99.9, stSpins:144, color:"#44ddaa", desc:"RUSH突入率は低めだが、入れば継続率約77%の長丁場",
     pay:{ normal:[[300,1]], entry:[[300,1]], chain:[[2100,50],[300,50]] } },
@@ -734,8 +736,8 @@ const SIM_MACHINES = [
     pay:{ normal:[[1500,1]], entry:[[3000,1]], chain:[[3000,25],[1500,55],[300,20]] } },
   { id:"himid", name:"ハイミドル",   sub:"1/399タイプ", rate:399, entry:0.51, stRate:95.3, stSpins:130, color:"#ff8800", desc:"RUSH突入率約51%、継続率約75%。RUSH中は毎回3000玉以上で、たまに6000玉",
     pay:{ normal:[[1500,1]], entry:[[1500,1]], chain:[[3000,97],[6000,3]] } },
-  { id:"max",   name:"MAX",          sub:"1/999タイプ", rate:999, entry:0.5,  stRate:7.7, stSpins:5, color:"#ff4444", desc:"当たりにくい超ハイリスク。RUSHは短期決戦で継続率約50%",
-    pay:{ normal:[[3000,1]], entry:[[7500,1]], chain:[[3000,50],[6000,25],[9000,25]] } },
+  { id:"max",   name:"MAX",          sub:"1/999タイプ(合算1/349.9)", rate:349.9, entry:0.178, stRate:7.7, stSpins:5, color:"#ff4444", desc:"図柄揃いは1/999.9、小当たり(チャージ)込みで1/349.9。RUSH突入率は約18%と低めだが、RUSH中は毎回3000玉以上で継続率約50%",
+    pay:{ normal:[[300,79,"チャージ"],[3000,21,"大当たり"]], entry:[[7500,1]], chain:[[3000,800],[6000,400],[9000,200],...MAX_LOOP] } },
 ];
 
 // 4円パチ想定：1000円＝250玉、1000円あたり20回転 → 1回転あたり12.5玉の投資
@@ -746,6 +748,12 @@ const COMPLETE_LIMIT = 95000;
 
 const INIT_SIM = { mode:"normal", stLeft:0, total:0, firstHits:0, rushIn:0, chain:0, maxChain:0, since:0, maxHama:0, normalSpins:0, balls:0, rushBalls:0, maxRush:0, log:[] };
 
+function pickItem(list) {
+  const tot = list.reduce((a, [, w]) => a + w, 0);
+  let r = Math.random() * tot;
+  for (const it of list) { r -= it[1]; if (r < 0) return it; }
+  return list[list.length - 1];
+}
 function pickPay(list) {
   const tot = list.reduce((a, [, w]) => a + w, 0);
   let r = Math.random() * tot;
@@ -773,9 +781,11 @@ function runSpins(s, m, n) {
           if (st.maxChain < 1) st.maxChain = 1;
           events.push({ type:"rush", at:st.total, pay });
         } else {
-          const pay = pickPay(m.pay.normal);
+          const item = pickItem(m.pay.normal);   // [出玉, 重み, 呼び名(任意)]
+          const pay = item[0];
           st.balls += pay;
-          events.push({ type:"normal", at:st.total, pay });
+          events[events.length - 1].label = item[2];
+          events.push({ type:"normal", at:st.total, pay, label:item[2] });
         }
       }
     } else {
@@ -801,11 +811,11 @@ function runSpins(s, m, n) {
 
 function eventToLog(e) {
   const p = (e.pay || 0).toLocaleString();
-  if (e.type === "hit")    return { text:`${e.at}回転目　大当たり！（${e.since}回転ハマり）`, color:"#ffcc00" };
+  if (e.type === "hit")    return { text:`${e.at}回転目　${e.label || "大当たり"}！（${e.since}回転ハマり）`, color:"#ffcc00" };
   if (e.type === "rush")   return { text:`${e.at}回転目　RUSH突入！　+${p}玉`, color:"#ff4444" };
-  if (e.type === "normal") return { text:`${e.at}回転目　通常当たり（RUSHなし）　+${p}玉`, color:"#44aaff" };
+  if (e.type === "normal") return { text:`${e.at}回転目　${e.label ? e.label + "（RUSHなし）" : "通常当たり（RUSHなし）"}　+${p}玉`, color:"#44aaff" };
   if (e.type === "chain")  return { text:`${e.at}回転目　${e.chain}連目！　+${p}玉`, color:"#ff8800" };
-  return { text:`${e.at}回転目　RUSH終了（${e.chain}連・計${e.total.toLocaleString()}玉）`, color:"#ffffff66" };
+  return { text:`${e.at}回転目　RUSH終了（${e.chain}連・計${e.total.toLocaleString()}玉）`, color:"#ffffffcc" };
 }
 
 // ── 仮想台のスペック計算（理論値） ──
@@ -930,12 +940,12 @@ function SimPage({ setPage }) {
     const hitWhen = hitEv ? `${hitEv.since}回転目で当たりました` : spun === 1 ? "当たりました" : `${spun}回転で当たりました`;
     let next;
     if (events.length === 0 && st.mode === "normal") {
-      next = { big:"ハズレ", sub: spun === 1 ? "1回転しました" : `${spun}回転しましたが当たりませんでした`, color:"#ffffff55" };
+      next = { big:"ハズレ", sub: spun === 1 ? "1回転しました" : `${spun}回転しましたが当たりませんでした`, color:"#ffffffbb" };
     } else if (events.length === 0) {
       next = { big:"RUSH継続中", sub:`${spun}回転　現在${st.chain}連`, color:"#ff8800" };
     } else if (hits > 0) {
       next = {
-        big: rushes > 0 ? "🔥 大当たり！RUSH突入！" : "🎉 大当たり！",
+        big: rushes > 0 ? "🔥 大当たり！RUSH突入！" : `🎉 ${hitEv.label || "大当たり"}！`,
         sub: `${hitWhen}${gainText}`,
         color: rushes > 0 ? "#ff4444" : "#ffcc00",
         rainbow: true,
@@ -944,7 +954,7 @@ function SimPage({ setPage }) {
     } else if (chainEv) {
       next = { big:`🔥 ${chainEv.chain}連目！`, sub:`${hitWhen}${gainText}`, color:"#ff8800", rainbow: true, confetti: makeConfetti(30) };
     } else {
-      next = { big:"RUSH終了", sub:`${ended.chain}連　RUSHで${ended.total.toLocaleString()}玉獲得`, color:"#ffffff88" };
+      next = { big:"RUSH終了", sub:`${ended.chain}連　RUSHで${ended.total.toLocaleString()}玉獲得`, color:"#ffffffdd" };
     }
     setMsg(next);
     setMsgKey(k => k + 1);
@@ -976,7 +986,7 @@ function SimPage({ setPage }) {
     <div style={{ maxWidth:480, margin:"0 auto", padding:"20px 20px 0" }}>
       <div style={{ marginBottom:16 }}>
         <h1 style={{ fontSize:20, fontWeight:900, margin:"0 0 8px", color:"#fff" }}>仮想台で確率を体感</h1>
-        <p style={{ color:"#ffffff88", fontSize:13, lineHeight:1.8, margin:0 }}>
+        <p style={{ color:"#ffffffdd", fontSize:13, lineHeight:1.8, margin:0 }}>
           台を選んで回すだけ。確率通りに当たるのか、ハマるのかを無料で体感できます。実際のお金は一切かかりません。
         </p>
       </div>
@@ -996,7 +1006,7 @@ function SimPage({ setPage }) {
           </button>
         ))}
       </div>
-      <div style={{ fontSize:11, color:"#ffffff44", marginBottom:8, lineHeight:1.7 }}>{m.desc}</div>
+      <div style={{ fontSize:11, color:"#ffffffbb", marginBottom:8, lineHeight:1.7 }}>{m.desc}</div>
       <button onClick={() => setShowSpec(v => !v)} style={{
         width:"100%", padding:"8px 0", borderRadius:12, fontSize:12, cursor:"pointer", marginBottom:12,
         fontFamily:"'Noto Sans JP',sans-serif",
@@ -1026,11 +1036,11 @@ function SimPage({ setPage }) {
             <div style={{ fontSize:13, fontWeight:900, color:m.color, marginBottom:8 }}>{m.name}（{m.sub}）</div>
             {rows.map(({ label, value }) => (
               <div key={label} style={{ display:"flex", justifyContent:"space-between", gap:10, padding:"6px 0", borderBottom:"1px solid #ffffff08", fontSize:12 }}>
-                <span style={{ color:"#ffffff55" }}>{label}</span>
+                <span style={{ color:"#ffffffbb" }}>{label}</span>
                 <span style={{ color:"#fff", fontFamily:"'Zen Dots',monospace", textAlign:"right", fontSize:11 }}>{value}</span>
               </div>
             ))}
-            <div style={{ fontSize:10, color:"#ffffff33", marginTop:8, lineHeight:1.7 }}>
+            <div style={{ fontSize:10, color:"#ffffffbb", marginTop:8, lineHeight:1.7 }}>
               ※ 仮想台の設定から計算した理論値です。実際の機種のスペックとは異なります。
             </div>
           </div>
@@ -1052,16 +1062,16 @@ function SimPage({ setPage }) {
             animationDelay:`${c.delay}s`, animationDuration:`${c.dur}s`,
           }}/>
         ))}
-        <div style={{ fontSize:11, color:"#ffffff44", marginBottom:6 }}>
+        <div style={{ fontSize:11, color:"#ffffffbb", marginBottom:6 }}>
           {sim.mode === "rush" ? `RUSH中　${sim.chain}連　残りST ${sim.stLeft}回転　累計${sim.rushBalls.toLocaleString()}玉` : `通常時　現在 ${sim.since}回転`}
         </div>
         {msg ? (
           <div key={msgKey} className={msg.rainbow ? "bigpop" : "pop"}>
             <div className={msg.rainbow ? "rainbow-text" : undefined} style={{ fontSize: msg.rainbow ? 32 : 26, fontWeight:900, color:msg.color, textShadow: msg.rainbow || msg.color === "#ffffff55" ? "none" : `0 0 20px ${msg.color}88` }}>{msg.big}</div>
-            <div style={{ fontSize:12, color:"#ffffff88", marginTop:6 }}>{msg.sub}</div>
+            <div style={{ fontSize:12, color:"#ffffffdd", marginTop:6 }}>{msg.sub}</div>
           </div>
         ) : (
-          <div style={{ fontSize:14, color:"#ffffff33" }}>下のボタンで回してみよう</div>
+          <div style={{ fontSize:14, color:"#ffffffbb" }}>下のボタンで回してみよう</div>
         )}
       </div>
       </div>
@@ -1080,7 +1090,7 @@ function SimPage({ setPage }) {
             background:"linear-gradient(90deg,#ffcc0066,#ffcc00)", boxShadow:"0 0 8px #ffcc0088", transition:"width 0.4s",
           }}/>
         </div>
-        <div style={{ fontSize:10, color:"#ffffff44", lineHeight:1.6 }}>
+        <div style={{ fontSize:10, color:"#ffffffbb", lineHeight:1.6 }}>
           実際のパチンコ店と同じ、1日の出玉上限（{limit.toLocaleString()}玉）です。届くと遊技終了になります。
         </div>
       </div>
@@ -1091,7 +1101,7 @@ function SimPage({ setPage }) {
           borderRadius:20, padding:"20px", textAlign:"center", marginBottom:12, boxShadow:"0 0 30px #ffcc0022",
         }}>
           <div style={{ fontSize:28, fontWeight:900, color:"#ffcc00", textShadow:"0 0 20px #ffcc0088" }}>🏆 コンプリート！</div>
-          <div style={{ fontSize:12, color:"#ffffff88", margin:"6px 0 14px" }}>
+          <div style={{ fontSize:12, color:"#ffffffdd", margin:"6px 0 14px" }}>
             出玉が上限（{limit.toLocaleString()}玉）に到達しました
           </div>
           {[
@@ -1103,7 +1113,7 @@ function SimPage({ setPage }) {
             { label:"最大ハマり", value: sim.maxHama ? `${sim.maxHama}回転` : "-" },
           ].map(({ label, value }) => (
             <div key={label} style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:"1px solid #ffffff10", fontSize:12 }}>
-              <span style={{ color:"#ffffff66" }}>{label}</span>
+              <span style={{ color:"#ffffffcc" }}>{label}</span>
               <span style={{ color:"#fff", fontFamily:"'Zen Dots',monospace" }}>{value}</span>
             </div>
           ))}
@@ -1128,7 +1138,7 @@ function SimPage({ setPage }) {
           }}>{n}回転</button>
         ))}
       </div>
-      <div style={{ fontSize:11, color:"#ffffff44", textAlign:"center", marginBottom:8 }}>
+      <div style={{ fontSize:11, color:"#ffffffbb", textAlign:"center", marginBottom:8 }}>
         10・100回転は、当たりが出たらそこで止まります
       </div>
       <div style={{ display:"flex", justifyContent:"center", gap:8, marginBottom:8, flexWrap:"wrap" }}>
@@ -1151,12 +1161,12 @@ function SimPage({ setPage }) {
       </div>
       <button onClick={() => { setSim(INIT_SIM); setMsg(null); }} style={{
         width:"100%", padding:"9px 0", borderRadius:12, fontSize:12, cursor:"pointer", marginBottom:14,
-        background:"#ffffff0f", border:"1px solid #ffffff22", color:"#ffffff66", fontFamily:"'Noto Sans JP',sans-serif",
+        background:"#ffffff0f", border:"1px solid #ffffff22", color:"#ffffffcc", fontFamily:"'Noto Sans JP',sans-serif",
       }}>リセット</button>
 
       {/* 成績 */}
       <div style={{ background:"#0f0f22", border:"1px solid #ffffff0f", borderRadius:16, padding:"16px 20px", marginBottom:12 }}>
-        <div style={{ fontSize:11, color:"#ffffff44", letterSpacing:2, marginBottom:10 }}>成績</div>
+        <div style={{ fontSize:11, color:"#ffffffbb", letterSpacing:2, marginBottom:10 }}>成績</div>
         {[
           { label:"総回転数", value:`${sim.total.toLocaleString()}回転` },
           { label:"投資（通常時・1000円20回転）", value:`約${money.toLocaleString()}円` },
@@ -1170,7 +1180,7 @@ function SimPage({ setPage }) {
           { label:"最大ハマり", value: sim.maxHama ? `${sim.maxHama}回転` : "-" },
         ].map(({ label, value, color }) => (
           <div key={label} style={{ display:"flex", justifyContent:"space-between", padding:"6px 0", borderBottom:"1px solid #ffffff08", fontSize:12 }}>
-            <span style={{ color:"#ffffff55" }}>{label}</span>
+            <span style={{ color:"#ffffffbb" }}>{label}</span>
             <span style={{ color: color || "#fff", fontFamily:"'Zen Dots',monospace" }}>{value}</span>
           </div>
         ))}
@@ -1179,14 +1189,14 @@ function SimPage({ setPage }) {
       {/* 履歴 */}
       {sim.log.length > 0 && (
         <div style={{ background:"#0f0f22", border:"1px solid #ffffff0f", borderRadius:16, padding:"16px 20px", marginBottom:12 }}>
-          <div style={{ fontSize:11, color:"#ffffff44", letterSpacing:2, marginBottom:10 }}>履歴（新しい順）</div>
+          <div style={{ fontSize:11, color:"#ffffffbb", letterSpacing:2, marginBottom:10 }}>履歴（新しい順）</div>
           {sim.log.map((l, i) => (
             <div key={i} style={{ fontSize:12, color:l.color, padding:"4px 0" }}>{l.text}</div>
           ))}
         </div>
       )}
 
-      <div style={{ background:"#ffffff08", border:"1px solid #ffffff11", borderRadius:12, padding:"12px 16px", fontSize:11, color:"#ffffff55", lineHeight:1.8, marginBottom:14 }}>
+      <div style={{ background:"#ffffff08", border:"1px solid #ffffff11", borderRadius:12, padding:"12px 16px", fontSize:11, color:"#ffffffbb", lineHeight:1.8, marginBottom:14 }}>
         ※ 出玉・収支は4円パチ（1000円＝250玉・通常時1000円20回転・RUSH中は玉が減らない・等価交換）で計算した概算で、出玉数は仮の数値です。実際の機種の出玉・収支とは異なります。<br/>
         ※ このシミュレーターは確率を体感するためのもので、実在の機種・メーカーとは関係ありません。現金や景品の獲得はできません。ギャンブル等依存症に関するご相談は各都道府県の相談窓口をご利用ください。
       </div>
@@ -1213,7 +1223,7 @@ function Footer({ setPage }) {
           { label:"プライバシーポリシー", page:"privacy" },
         ].map(({ label, page }) => (
           <button key={page} onClick={() => setPage(page)} style={{
-            background:"none", border:"none", color:"#ffffff55", fontSize:11,
+            background:"none", border:"none", color:"#ffffffbb", fontSize:11,
             cursor:"pointer", textDecoration:"underline", fontFamily:"'Noto Sans JP',sans-serif",
           }}>{label}</button>
         ))}
