@@ -734,10 +734,10 @@ const SIM_MACHINES = [
     pay:{ normal:[[450,1]], entry:[[450,1]], chain:[[1500,1]] } },
   { id:"mid2",  name:"ミドルプラス", sub:"1/349.9タイプ", rate:349.9, entry:0.55, stRate:99.9, stSpins:145, color:"#aa77ff", desc:"RUSH突入率55%、継続率約77%の王道スペック。RUSH中は1500玉が中心で、たまに3000玉",
     pay:{ normal:[[1500,1]], entry:[[3000,1]], chain:[[3000,25],[1500,55],[300,20]] } },
-  { id:"himid", name:"ハイミドル",   sub:"1/399タイプ", rate:399, entry:0.51, stRate:95.3, stSpins:130, color:"#ff8800", desc:"RUSH突入率約51%、継続率約75%。RUSH中は毎回3000玉以上で、たまに6000玉",
-    pay:{ normal:[[1500,1]], entry:[[1500,1]], chain:[[3000,97],[6000,3]] } },
+  { id:"himid", name:"ハイミドル",   sub:"1/399タイプ(合算1/199.9)", rate:199.9, entry:0.255, stRate:95.3, stSpins:130, color:"#ff8800", desc:"大当たりは1/399、チャージ込みで1/199.9。当たりの約25%がRUSH突入(チャージから入ることも)、継続率約75%。RUSH中は毎回3000玉以上",
+    pay:{ normal:[[300,49.5,"チャージ"],[1500,25,"大当たり"]], entry:[[1500,25,"大当たり"],[300,0.5,"チャージ"]], chain:[[3000,97],[6000,3]] } },
   { id:"max",   name:"MAX",          sub:"1/999タイプ(合算1/349.9)", rate:349.9, entry:0.178, stRate:7.7, stSpins:5, color:"#ff4444", desc:"図柄揃いは1/999.9、小当たり(チャージ)込みで1/349.9。RUSH突入率は約18%と低めだが、RUSH中は毎回3000玉以上で継続率約50%",
-    pay:{ normal:[[300,79,"チャージ"],[3000,21,"大当たり"]], entry:[[7500,1]], chain:[[3000,800],[6000,400],[9000,200],...MAX_LOOP] } },
+    pay:{ normal:[[300,64.7,"チャージ"],[3000,17.5,"大当たり"]], entry:[[7500,17.5,"大当たり"],[7500,0.33,"チャージ"]], chain:[[3000,800],[6000,400],[9000,200],...MAX_LOOP] } },
 ];
 
 // 4円パチ想定：1000円＝250玉、1000円あたり20回転 → 1回転あたり12.5玉の投資
@@ -775,11 +775,13 @@ function runSpins(s, m, n) {
         events.push({ type:"hit", at:st.total, since:st.since });
         st.since = 0;
         if (Math.random() < m.entry) {
-          const pay = pickPay(m.pay.entry);
+          const eItem = pickItem(m.pay.entry);
+          const pay = eItem[0];
           st.mode = "rush"; st.stLeft = m.stSpins; st.chain = 1; st.rushIn++;
           st.balls += pay; st.rushBalls = pay;
           if (st.maxChain < 1) st.maxChain = 1;
-          events.push({ type:"rush", at:st.total, pay });
+          events[events.length - 1].label = eItem[2];
+          events.push({ type:"rush", at:st.total, pay, label:eItem[2] });
         } else {
           const item = pickItem(m.pay.normal);   // [出玉, 重み, 呼び名(任意)]
           const pay = item[0];
@@ -812,7 +814,7 @@ function runSpins(s, m, n) {
 function eventToLog(e) {
   const p = (e.pay || 0).toLocaleString();
   if (e.type === "hit")    return { text:`${e.at}回転目　${e.label || "大当たり"}！（${e.since}回転ハマり）`, color:"#ffcc00" };
-  if (e.type === "rush")   return { text:`${e.at}回転目　RUSH突入！　+${p}玉`, color:"#ff4444" };
+  if (e.type === "rush")   return { text:`${e.at}回転目　${e.label === "チャージ" ? "チャージ → " : ""}RUSH突入！　+${p}玉`, color:"#ff4444" };
   if (e.type === "normal") return { text:`${e.at}回転目　${e.label ? e.label + "（RUSHなし）" : "通常当たり（RUSHなし）"}　+${p}玉`, color:"#44aaff" };
   if (e.type === "chain")  return { text:`${e.at}回転目　${e.chain}連目！　+${p}玉`, color:"#ff8800" };
   return { text:`${e.at}回転目　RUSH終了（${e.chain}連・計${e.total.toLocaleString()}玉）`, color:"#ffffffcc" };
